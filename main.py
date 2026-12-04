@@ -17,20 +17,29 @@ pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's titl
 font = pygame.font.Font(None, 48)              # Default font, size 48
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
-# Load Pete's picture and the Store logo (the upgrade button).
+# Load Pete's picture, the cookie, and the Store logo (the upgrade button).
 # Pete's file is 535 x 466 pixels, too big for the window, so we shrink it.
 click_img = pygame.image.load("pete.png")
+cookie_img = pygame.image.load("cookie.png")
 logo_img = pygame.image.load("Store.png")
 click_img = pygame.transform.scale(click_img, (300, 261))
+cookie_img = pygame.transform.scale(cookie_img, (100, 100))
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
+click_rect = click_img.get_rect(topleft=(50, 50))     # Pete sits on the left
+cookie_rect = cookie_img.get_rect(topleft=(390, 130)) # Cookie sits on the right
 logo_rect = logo_img.get_rect(topleft=(180, 540))     # Logo sits below the text
+
+# Load and loop background music.
+pygame.mixer.music.load("music.wav")
+pygame.mixer.music.set_volume(0.3)
+pygame.mixer.music.play(-1)
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
-ppc = 1       # Points Per Click, how much each click is worth
+ppc = 1       # Points Per Click, how much Pete's clicks are worth
+cookie_ppc = 5 # Points Per Cookie Click, fixed and unaffected by upgrades
 cost = 100    # How much the next upgrade costs
 
 # === MAIN GAME LOOP ===
@@ -50,6 +59,10 @@ while running:
             if click_rect.collidepoint(event.pos):
                 score = score + ppc          # Reward the player with ppc points
 
+            # Did the player click on the cookie?
+            if cookie_rect.collidepoint(event.pos):
+                score += cookie_ppc          # Cookie always gives 5 points
+
             # Did the player click on the logo AND have enough score to afford it?
             if logo_rect.collidepoint(event.pos) and score >= cost:
                 score = score - cost         # Pay the cost
@@ -62,6 +75,7 @@ while running:
 
     # blit means "paste this image onto the screen at this position".
     screen.blit(click_img, click_rect)
+    screen.blit(cookie_img, cookie_rect)
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
     # The True means "smooth the edges". (0, 0, 0) is black.
